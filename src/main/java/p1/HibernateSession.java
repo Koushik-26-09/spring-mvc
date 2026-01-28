@@ -14,4 +14,8 @@ public class HibernateSession {
 		}
 		return session;
 	}
+
+	public static void setSession(Session session) {
+		HibernateSession.session = session;
+	}
 }

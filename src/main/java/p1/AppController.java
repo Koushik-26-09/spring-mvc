@@ -1,6 +1,7 @@
 package p1;
 
 import java.net.http.HttpResponse;
+import java.util.List;
 
 import javax.servlet.http.HttpSession;
 
@@ -25,26 +26,41 @@ public class AppController {
     
     @PostMapping("/register")
     public String register(@RequestParam String username,
-                           @RequestParam String password,
-                           ModelMap mp) {
-        UserDTO dto = new UserDTO();
-        dto.setUsername(username);
-        dto.setPassword(password);
-        
-        try {
-            dao.registerUser(dto);
-            return "success"; 
-        } catch (Exception e) {
-            mp.put("msg", e.getMessage());
-            return "login";
-        }
-    }
+            @RequestParam String password,
+            @RequestParam String pan,
+            @RequestParam String aadhar,
+            @RequestParam String email,
+            ModelMap mp) {
+			UserDTO dto = new UserDTO();
+			dto.setUsername(username);
+			dto.setPassword(password);
+			dto.setPan(pan);
+			dto.setAadhar(aadhar);
+			dto.setEmail(email);
+			try {
+				dao.registerUser(dto);
+				return "success"; 
+			} catch (Exception e) {
+				mp.put("msg", e.getMessage());
+				return "login";
+			}
+		}
     
     @GetMapping("/login1")
     public String f1() {
         return "login"; 
     }
     
+    @GetMapping("/logout")
+    public String f2(HttpSession session) throws Exception {
+    	session.invalidate();
+    	HibernateSession.getSession().close();
+    	HibernateSession.setSession(null);
+    	
+    	
+		return "login";
+    	
+    }
     @PostMapping("/login")
     public String login(@RequestParam String username,
                         @RequestParam String password,
@@ -60,11 +76,74 @@ public class AppController {
             }
             
             session.setAttribute("username", username);
-            
+            User.name=(username.trim()).replaceAll(" " , "");
             return "home"; 
         } catch (Exception e) {
             mp.put("msg", e.getMessage());
             return "login";
         }
     }
+    
+    @GetMapping("/createAccount")
+    public String f5()
+    {
+     	return "createAccount";
+    }
+    @PostMapping("/accounthead")
+    
+    public String newaccounthead(@RequestParam String aname,
+                        @RequestParam String description,
+                        @RequestParam String atype,
+                        @RequestParam String balance,
+                        ModelMap mp ,HttpSession session) {
+        AccountHeadEntity dto = new AccountHeadEntity();
+        dto.setAccname(aname);
+        UserDAO dao=new UserDAO();
+        dto.setDescription(description);
+        dto.setAtype(atype);
+        dto.setInitialbalance(Long.parseLong(balance));
+        dto.setCurrentbalance(Long.parseLong(balance));
+        dto.setUsername(User.name);
+        try {
+            dao.createAcc(dto);
+    
+            mp.put("msg","Account added");
+            return "home"; 
+        } catch (Exception e) {
+            mp.put("msg", e.getMessage());
+            return "home";
+        }
+    }
+    
+    @GetMapping("/reports")
+    public String showReports(ModelMap mp, HttpSession session) throws Exception {
+        String username = (String) session.getAttribute("username");
+        if (username == null) {
+            return "login";
+        }
+        
+        List<AccountHeadEntity> accounts = dao.findAllAccounts(username);
+        mp.put("accounts", accounts);
+        return "reports";
+    }
+
+    @PostMapping("/reportsFilter")
+    public String filterReports(@RequestParam String filter, ModelMap mp, HttpSession session) throws Exception {
+        String username = (String) session.getAttribute("username");
+        if (username == null) {
+            return "login";
+        }
+
+        List<AccountHeadEntity> accounts;
+        if ("ALL".equalsIgnoreCase(filter)) {
+            accounts = dao.findAllAccounts(username);
+        } else {
+            accounts = dao.findAccountsByType(username, filter.toLowerCase());
+        }
+
+        mp.put("accounts", accounts);
+        mp.put("selected", filter);
+        return "reports";
+    }
+
 }
