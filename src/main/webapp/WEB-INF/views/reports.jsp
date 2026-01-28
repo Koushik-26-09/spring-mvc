@@ -7,6 +7,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-dark text-light">
+<div class="text-left p-2 mt-4">
+    <a href="home" class="btn btn-outline-light">Back</a>
+</div>
 
 <div class="container mt-5">
     <h2 class="text-center mb-4">Reports</h2>

@@ -104,6 +104,11 @@ public class AppController {
         dto.setInitialbalance(Long.parseLong(balance));
         dto.setCurrentbalance(Long.parseLong(balance));
         dto.setUsername(User.name);
+        
+        /*
+        String username = (String) session.getAttribute("username");
+        dto.setUsername(username);
+        */
         try {
             dao.createAcc(dto);
     
@@ -124,6 +129,7 @@ public class AppController {
         
         List<AccountHeadEntity> accounts = dao.findAllAccounts(username);
         mp.put("accounts", accounts);
+        mp.put("selected", "ALL");
         return "reports";
     }
 
@@ -144,6 +150,15 @@ public class AppController {
         mp.put("accounts", accounts);
         mp.put("selected", filter);
         return "reports";
+    }
+    @GetMapping("/home")
+    public String homePage(HttpSession session, ModelMap mp) {
+        String username = (String) session.getAttribute("username");
+        if (username == null) {
+            return "login";
+        }
+        mp.put("username", username);
+        return "home"; 
     }
 
 }

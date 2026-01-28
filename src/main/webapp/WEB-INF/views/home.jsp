@@ -85,7 +85,14 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS -->
+    <c:if test="${msg eq 'success'}">
+    	<script>alert('Account successfully added!');</script>
+	</c:if>
+
+<c:if test="${msg ne null && msg ne 'success'}">
+    <script>alert('${msg}');</script>
+</c:if>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
